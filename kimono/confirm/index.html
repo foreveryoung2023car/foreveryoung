@@ -1354,7 +1354,7 @@ let ORDER = null;
 window.onload = function() {
   const params  = new URLSearchParams(location.search);
   const orderId = params.get('order');
-  const token   = params.get('token');
+  const token   = params.get('token'); const code = (params.get('c') || '').trim().toLowerCase(); if (code && !token) { if (/^[0-9a-z]{8}$/.test(code)) loadFromGAS(null, null, code); else document.getElementById('errorPage').classList.add('show'); return; }
   if (orderId && /^[0-9a-f]{32}$/.test(token || '')) {
     loadFromGAS(orderId, token);
   } else {
@@ -2842,14 +2842,14 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbxkNUJgHv9vIPk7Hn7H-Jvy
 // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
 
 function hideSkeleton() { const sk = document.getElementById('skeleton'); if (sk) sk.style.display = 'none'; }
-async function loadFromGAS(orderId, token) {
+async function loadFromGAS(orderId, token, code) {
   document.getElementById('skeleton').style.display = 'block';
   try {
     const url = `${API_URL}?action=load&order=${encodeURIComponent(orderId)}&token=${encodeURIComponent(token)}`;
-    const r = await fetch(url);
+    const r = await fetch(code ? `${API_URL}?action=load&code=${encodeURIComponent(code)}` : url);
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const d = await r.json();
-    if (d.error) throw new Error(d.error);
+    if (d.error) throw new Error(d.error); if (code && d.order && d.token) history.replaceState(null, '', location.pathname + '?order=' + encodeURIComponent(d.order) + '&token=' + d.token);
     if (d.done) { setTimeout(() => renderDoneView(d), 0);
       hideSkeleton();
       document.getElementById('mainContent').style.display = 'block';
