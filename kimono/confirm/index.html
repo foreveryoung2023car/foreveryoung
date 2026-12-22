@@ -359,7 +359,7 @@ body {
 .day-acc-toggle .acc-chevron.open { transform: rotate(180deg); }
 .day-acc-body { display: none; border-bottom: 1px solid var(--border); }
 .day-acc-body.open { display: block; }
-.day-acc-body:last-child { border-bottom: none; }
+.day-acc-body:last-child { border-bottom: none; } .day-note-link { display: block; background: none; border: none; color: var(--teal); font-size: 13px; padding: 8px 16px; cursor: pointer; font-family: inherit; text-align: left; } .day-note-link:hover { text-decoration: underline; } .hint-msg { font-size: 12.5px; color: #B45309; margin-top: 4px; line-height: 1.5; } .hint-msg:empty { display: none; } .hint-msg button { margin-left: 6px; font-size: 12px; padding: 2px 8px; border: 1px solid #B45309; background: #fff; color: #B45309; border-radius: 4px; cursor: pointer; font-family: inherit; } .sub-sum { text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 20px 0 6px; font-size: 13.5px; line-height: 1.55; } .sub-title { font-weight: 700; margin-bottom: 6px; color: var(--teal); } .sub-day, .sub-sec { padding: 8px 0; border-top: 1px dashed var(--border); } .sub-day-date { font-weight: 700; margin-bottom: 2px; } .sub-row { display: flex; gap: 10px; padding: 1px 0; } .sub-row span:first-child { flex: 0 0 78px; color: #64748b; } .sub-row span:last-child { flex: 1; word-break: break-word; } .sub-foot { margin-top: 8px; font-size: 12.5px; color: #64748b; }
 .day-acc-inner { padding: 14px 16px; }
 
 /* hotel collapsible (legacy alias) */
@@ -1038,7 +1038,7 @@ body > .container { flex: 1 0 auto; width: 100%; padding-bottom: 24px; }
         <span class="pending-icon">⏳</span>
         <span>工作人員確認後，將透過 <strong>LINE</strong> 或 <strong>電子信箱</strong> 另行通知您，請耐心等候。</span>
       </div>
-      <div class="success-divider"></div>
+      <div id="submitSummary" class="sub-sum" style="display:none"></div><div class="success-divider"></div>
       <p class="success-tagline">旅乘日本包車　感謝您的信任</p>
       <p class="success-tagline-en">Forever Young &nbsp;·&nbsp; Japan Private Charter</p>
 
@@ -1245,7 +1245,7 @@ body > .container { flex: 1 0 auto; width: 100%; padding-bottom: 24px; }
                 <label>手機號碼<span class="req">＊</span></label>
                 <input type="tel" id="f-phone" placeholder="例：0912345678、台灣以外請填國碼+號碼" autocomplete="tel"
                   oninput="this.value=this.value.replace(/[\u4e00-\u9fff\u3400-\u4dbf\u3000-\u303f\uff00-\uffef]/g,'')">
-                <div class="err-msg" id="e-phone">請填寫手機號碼</div>
+                <div class="err-msg" id="e-phone">請填寫手機號碼</div><div class="hint-msg" id="h-phone"></div>
               </div>
               <div class="field">
                 <label>LINE ID<span style="font-size:11px;color:var(--gray-light);margin-left:4px">（選填）</span></label>
@@ -1257,11 +1257,11 @@ body > .container { flex: 1 0 auto; width: 100%; padding-bottom: 24px; }
                 <label>電子郵件地址<span class="req">＊</span></label>
                 <input type="email" id="f-email" placeholder="例：name@email.com" autocomplete="email"
                   oninput="this.value=this.value.replace(/[\u4e00-\u9fff\u3400-\u4dbf\u3000-\u303f\uff00-\uffef]/g,'')">
-                <div class="err-msg" id="e-email">請填寫電子郵件</div>
+                <div class="err-msg" id="e-email">請填寫電子郵件</div><div class="hint-msg" id="h-email"></div>
               </div>
               <div class="field">
-                <label>Facebook 名稱</label>
-                <input type="text" id="f-fb" placeholder="例：小明 Wang">
+                <label>Facebook / IG 名稱</label>
+                <input type="text" id="f-fb" placeholder="例：小明 Wang／IG：@xiaoming">
               </div>
               <!-- 兒童年齡（1個小孩時顯示） -->
               <div class="field" id="childAgeField" style="display:none">
@@ -1479,7 +1479,7 @@ function loadUI(data) {
   document.getElementById('loading').classList.remove('show');
   setTimeout(restoreDraft, 300); // restore after DOM settle
   setInterval(autosave, 30000);  // autosave every 30s
-  document.addEventListener('input', autosave); // also save on any input
+  document.addEventListener('input', autosave); document.addEventListener('input', e => { if (e.isTrusted) window._dirty = true; }); window.addEventListener('beforeunload', e => { if (window._dirty && !window._submitted) { e.preventDefault(); e.returnValue = ''; } }); ['f-email','f-phone'].forEach(id => document.getElementById(id)?.addEventListener('blur', contactHints));
 }
 
 // ════════════════════════════════════
@@ -1982,7 +1982,7 @@ function buildDayRows(days) {
         ${metaHtml}
         <div class="day-detail">
           ${departRowHtml}
-          ${hotelHtml}
+          ${hotelHtml}${dayNoteHtml(i)}
         </div>
       </div>`;
   });
@@ -1991,7 +1991,7 @@ function buildDayRows(days) {
 // ════════════════════════════════════
 // AIRLINE CODE AUTO-FILL
 // ════════════════════════════════════
-function autoFillFlightCode(selectId, prefixId, numId) {
+function dayNoteHtml(i) { return `<div class="day-note-wrap"><button type="button" class="day-note-link" onclick="toggleDayNote(${i})">＋ 這天有特別需求？</button><div id="day_note_box_${i}" style="display:none;padding:0 16px 12px"><input class="field-inline" type="text" id="day_note_${i}" maxlength="50" placeholder="例：這天不需要安全座椅（最多 50 字）"></div></div>`; } function toggleDayNote(i) { const b = document.getElementById('day_note_box_' + i); if (!b) return; const open = b.style.display === 'none'; b.style.display = open ? '' : 'none'; if (open) document.getElementById('day_note_' + i)?.focus(); } function autoFillFlightCode(selectId, prefixId, numId) {
   const sel = document.getElementById(selectId);
   const code = sel.options[sel.selectedIndex]?.dataset?.code || '';
   const prefix = document.getElementById(prefixId);
@@ -2119,7 +2119,7 @@ function autosave() {
     const addr = document.getElementById(`hotel_addr_${i}`);
     if (addr) data[`hotel_addr_${i}`] = addr.value;
     const name = document.getElementById(`hotel_name_${i}`);
-    if (name) data[`hotel_name_${i}`] = name.value;
+    if (name) data[`hotel_name_${i}`] = name.value; const dnote = document.getElementById(`day_note_${i}`); if (dnote) data[`day_note_${i}`] = dnote.value;
   });
   try { localStorage.setItem(SAVE_KEY(), JSON.stringify(data)); } catch(e) {}
 }
@@ -2134,7 +2134,7 @@ function restoreDraft() {
       if (el) el.value = val;
     });
     // re-trigger hotel change badges
-    if (ORDER) ORDER.days.forEach((d, i) => { markHotelChanged(i); checkDayFilled(i); });
+    if (ORDER) ORDER.days.forEach((d, i) => { markHotelChanged(i); checkDayFilled(i); const dn = document.getElementById('day_note_' + i); if (dn && dn.value) document.getElementById('day_note_box_' + i).style.display = ''; });
     togglePayMethod();
     showDraftBanner();
   } catch(e) {}
@@ -2782,7 +2782,7 @@ function collect() {
       hotelOriginal: d.hotel || '',
       hotelChanged:  hotelChanged,
       hotelAddr:     document.getElementById(`hotel_addr_${i}`)?.value?.trim() || '',
-      childAge:      document.getElementById(`day_child_age_${i}`)?.value?.trim() || ''
+      childAge:      document.getElementById(`day_child_age_${i}`)?.value?.trim() || '', note: (document.getElementById(`day_note_${i}`)?.value || '').trim().slice(0, 50)
     };
   });
 
@@ -2824,9 +2824,9 @@ function submitForm() {
   submitToGAS(payload);
 }
 
-function showSuccess() {
+function renderSubmitSummary(p) { const box = document.getElementById('submitSummary'); if (!box || !p) return; const PM = { online: '網路轉帳／ATM 轉帳', counter: '臨櫃匯款', cash: '無摺存款／現金存款' }; const row = (k, v) => v ? `<div class="sub-row"><span>${k}</span><span>${escHtml(String(v))}</span></div>` : ''; let days = ''; (p.days || []).forEach(d => { days += `<div class="sub-day"><div class="sub-day-date">${escHtml(String(d.date || ''))}</div>${row('上車地點', [d.depart, d.departTime].filter(Boolean).join(' '))}${row('下車地點', d.arrive)}${row('行程', d.desc)}${row('航班', d.flight)}${row('住宿', [d.hotel, d.hotelAddr].filter(Boolean).join('／'))}${row('特別需求', d.note)}</div>`; }); let pay = row('付款方式', PM[p.payMethod] || p.payMethod); if (p.payMethod === 'online') pay += row('帳號後五碼', p.accountLast5); else pay += row('匯款人', p.payerName) + row('匯款日期', p.payDate); box.innerHTML = `<div class="sub-title">您填寫的內容（建議截圖保存）</div>${days}<div class="sub-sec">${pay}</div><div class="sub-sec">${row('姓名', p.name)}${row('手機', p.phone)}${row('LINE ID', p.lineId)}${row('Email', p.email)}${row('Facebook / IG', p.facebook)}${row('其他備註', p.note)}</div><div class="sub-foot">如果有填錯，請直接在 LINE 告訴我們。</div>`; box.style.display = ''; } function contactHints() { const em = document.getElementById('f-email'), hE = document.getElementById('h-email'); if (em && hE) { const m = em.value.trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/); let s = ''; if (m) { const FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.cm': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yaho.com.tw': 'yahoo.com.tw', 'yahoo.com.t': 'yahoo.com.tw', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.co': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.co': 'icloud.com' }; const d = FIX[m[2]] || (/\.con$/.test(m[2]) ? m[2].replace(/\.con$/, '.com') : ''); if (d) s = m[1] + '@' + d; } window._emailFix = s; hE.innerHTML = s ? `您是不是要輸入 <b>${escHtml(s)}</b>？<button type="button" onclick="document.getElementById('f-email').value = window._emailFix; contactHints(); autosave();">改成這個</button>` : ''; } const ph = document.getElementById('f-phone'), hP = document.getElementById('h-phone'); if (ph && hP) { const raw = ph.value.trim(); const n = raw.replace(/[\s\-()]/g, ''); let w = ''; if (raw && !/^\+?\d+$/.test(n)) w = '電話號碼只能有數字和 +'; else if (/^09/.test(n) && n.length !== 10 && !(/^090/.test(n) && n.length === 11)) w = '台灣手機是 09 開頭共 10 碼（日本 090 開頭共 11 碼），目前是 ' + n.length + ' 碼'; else if (/^(\+|00)886/.test(n)) { if (!/^9\d{8}$/.test(n.replace(/^(\+|00)886/, '').replace(/^0/, ''))) w = '台灣手機 +886 後面應該是 9 開頭的 9 碼'; } else if (/^0[78]0/.test(n) && n.length !== 11) w = '日本手機是 070、080、090 開頭共 11 碼，目前是 ' + n.length + ' 碼'; else if (/^(\+|00)81/.test(n)) { if (!/^[789]0\d{8}$/.test(n.replace(/^(\+|00)81/, '').replace(/^0/, ''))) w = '日本手機 +81 後面應該是 70、80、90 開頭的 10 碼'; } else if (n && n.replace('+', '').length < 8) w = '號碼好像少了幾碼'; hP.textContent = w ? '提醒：' + w + '，請再確認' : ''; } } function showSuccess() {
   document.getElementById('formBody').style.display = 'none';
-  document.getElementById('successScreen').classList.add('show');
+  document.getElementById('successScreen').classList.add('show'); window._submitted = true; window._dirty = false; clearDraft(null);
   ['step1','step2','step3'].forEach(s => {
     const el = document.getElementById(s);
     if (el) { el.classList.remove('active'); el.classList.add('done'); }
@@ -2868,7 +2868,7 @@ async function submitToGAS(payload) {
   const btn = document.getElementById('btnSubmit');
   ld.classList.add('show');
   if (btn) btn.disabled = true;
-  const done = () => { ld.classList.remove('show'); clearDraft(null); showSuccess(); };
+  const done = () => { ld.classList.remove('show'); clearDraft(null); showSuccess(); renderSubmitSummary(payload); };
   const fail = (msg) => { ld.classList.remove('show'); alert(msg); if (btn) btn.disabled = false; };
   payload.action = 'submit';
   try {
@@ -2891,7 +2891,7 @@ async function submitToGAS(payload) {
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="ft-brand">旅乘－日本自由行包車</div>
-  <div class="ft-company">Forever young株式会社</div>
+  <div class="ft-company">Forever young株式会社</div><div class="ft-license" style="font-size:12px;opacity:.85;margin-top:2px;letter-spacing:.03em">日本東京都知事登錄旅行業第3-8786號</div>
   <div class="ft-links">
     <a href="https://lin.ee/TgFCvYQ" target="_blank" rel="noopener" aria-label="LINE 官方帳號" title="LINE 官方帳號"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.48 3 2 6.6 2 11.04c0 3.98 3.55 7.31 8.35 7.94.33.07.77.21.88.49.1.25.07.64.03.9l-.14.85c-.04.25-.2.98.86.53 1.06-.45 5.73-3.37 7.82-5.77C21.25 14.4 22 12.8 22 11.04 22 6.6 17.52 3 12 3zM8.3 13.4H6.3a.53.53 0 0 1-.53-.53V8.9a.53.53 0 0 1 1.06 0v3.44H8.3a.53.53 0 0 1 0 1.06zm2.06-.53a.53.53 0 0 1-1.06 0V8.9a.53.53 0 0 1 1.06 0v3.97zm4.79 0a.53.53 0 0 1-.95.32l-2.03-2.77v2.45a.53.53 0 0 1-1.06 0V8.9a.53.53 0 0 1 .95-.32l2.03 2.77V8.9a.53.53 0 0 1 1.06 0v3.97zm3.21-2.51a.53.53 0 0 1 0 1.06h-1.47v.92h1.47a.53.53 0 0 1 0 1.06h-2a.53.53 0 0 1-.53-.53V8.9c0-.29.24-.53.53-.53h2a.53.53 0 0 1 0 1.06h-1.47v.93h1.47z"/></svg></a>
     <a href="https://www.facebook.com/foreveryoung2023car" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg></a>
