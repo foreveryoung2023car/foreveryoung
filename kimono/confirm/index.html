@@ -1183,12 +1183,12 @@ body > .container { flex: 1 0 auto; width: 100%; padding-bottom: 24px; }
               <div class="field" style="margin-bottom:12px">
                 <label>付款方式<span class="req">＊</span></label>
                 <select id="f-paymethod" onchange="togglePayMethod()">
-                  <option value="online">網路轉帳／ATM 轉帳</option>
+                  <option value="" selected>請選擇付款方式</option><option value="online">網路轉帳／ATM 轉帳</option>
                   <option value="counter">臨櫃匯款</option>
                   <option value="cash">無摺存款／現金存款</option>
                 </select>
               </div>
-              <div id="payOnlineBox">
+              <div class="err-msg" id="e-paymethod">請選擇付款方式</div><div id="payOnlineBox" style="display:none">
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
                   <div style="font-size:13px;color:var(--text-sub)">匯款帳號後 5 碼</div>
                   <input type="text" id="f-account" inputmode="numeric"
@@ -2166,7 +2166,7 @@ function confirmClearAll() {
     else el.value = '';
   });
   ['f-account','f-payer','f-paydate'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
-  const pm = document.getElementById('f-paymethod'); if (pm) { pm.value = 'online'; togglePayMethod(); }
+  const pm = document.getElementById('f-paymethod'); if (pm) { pm.value = ''; togglePayMethod(); }
   document.getElementById('f-note')    && (document.getElementById('f-note').value = '');
   // 清除 localStorage
   try { localStorage.removeItem(SAVE_KEY()); } catch(e) {}
@@ -2537,7 +2537,7 @@ function renderItinSummary() {
       <span class="itin-summary-price">${d.price}</span>
     </div>${d.note ? `<div style="font-size:12px;color:var(--text-sub);padding:2px 0 8px 0;white-space:pre-line">📝 ${escHtml(d.note)}</div>` : ''}`;
   }).join('');
-  el.innerHTML = rows + `<div class="itin-summary-total"><span>訂單總金額</span><span>${fmtYen(ORDER.total)}</span></div>`;
+  el.innerHTML = rows;
 }
 
 // ════════════════════════════════════
@@ -2559,10 +2559,10 @@ function validateStep1() {
 }
 
 function togglePayMethod() {
-  const m = document.getElementById('f-paymethod')?.value || 'online';
+  const m = document.getElementById('f-paymethod')?.value || '';
   const on = document.getElementById('payOnlineBox'), ct = document.getElementById('payCounterBox');
   if (on) on.style.display = m === 'online' ? '' : 'none';
-  if (ct) ct.style.display = m === 'online' ? 'none' : '';
+  if (ct) ct.style.display = (m === 'counter' || m === 'cash') ? '' : 'none'; if (m) { document.getElementById('e-paymethod')?.classList.remove('show'); document.getElementById('f-paymethod')?.classList.remove('has-error'); }
 }
 
 function payFormNeeded() {
@@ -2570,22 +2570,22 @@ function payFormNeeded() {
   return !!(box && box.style.display !== 'none');
 }
 
-const PAY_REQUIRED = false;
+const PAY_REQUIRED = true;
 
 function validateStep2() {
   if (!payFormNeeded()) return true;
   let ok = true;
-  const m = document.getElementById('f-paymethod')?.value || 'online';
+  const m = document.getElementById('f-paymethod')?.value || '';
   const showErr = (id, inputId, bad) => {
     document.getElementById(id)?.classList.toggle('show', bad);
     document.getElementById(inputId)?.classList.toggle('has-error', bad);
     if (bad) ok = false;
   };
-  // PAY_REQUIRED 改成 true 時，匯款資料變成必填（等確認後再開）
+  showErr('e-paymethod', 'f-paymethod', !m);
   if (m === 'online') {
     const v = document.getElementById('f-account')?.value.trim() || '';
     showErr('e-account', 'f-account', (v || PAY_REQUIRED) && (!/^\d{5}$/.test(v) || /^(\d)\1{4}$/.test(v)));
-  } else if (PAY_REQUIRED) {
+  } else if (m && PAY_REQUIRED) {
     showErr('e-payer', 'f-payer', !(document.getElementById('f-payer')?.value.trim()));
     showErr('e-paydate', 'f-paydate', !(document.getElementById('f-paydate')?.value));
   }
