@@ -2121,7 +2121,7 @@ function autosave() {
     const name = document.getElementById(`hotel_name_${i}`);
     if (name) data[`hotel_name_${i}`] = name.value; const dnote = document.getElementById(`day_note_${i}`); if (dnote) data[`day_note_${i}`] = dnote.value;
   });
-  try { localStorage.setItem(SAVE_KEY(), JSON.stringify(data)); } catch(e) {}
+  document.querySelectorAll('#dayRowList input[id], #dayRowList select[id], #dayRowList textarea[id]').forEach(el => { if (el.type === 'hidden' || el.type === 'file') return; data[el.id] = el.type === 'checkbox' ? (el.checked ? '1' : '') : el.value; }); try { localStorage.setItem(SAVE_KEY(), JSON.stringify(data)); } catch(e) {}
 }
 
 function restoreDraft() {
@@ -2131,12 +2131,12 @@ function restoreDraft() {
     const data = JSON.parse(saved);
     Object.entries(data).forEach(([id, val]) => {
       const el = document.getElementById(id);
-      if (el) el.value = val;
+      if (el) { if (el.type === 'checkbox') el.checked = !!val; else el.value = val; }
     });
     // re-trigger hotel change badges
     if (ORDER) ORDER.days.forEach((d, i) => { markHotelChanged(i); checkDayFilled(i); const dn = document.getElementById('day_note_' + i); if (dn && dn.value) document.getElementById('day_note_box_' + i).style.display = ''; });
     togglePayMethod();
-    showDraftBanner();
+    document.querySelectorAll('#dayRowList select[id]').forEach(el => { if (el.value) el.dispatchEvent(new Event('change', { bubbles: true })); }); document.querySelectorAll('#dayRowList input[id]:not([type=hidden])').forEach(el => { if (el.value) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }); showDraftBanner();
   } catch(e) {}
 }
 
