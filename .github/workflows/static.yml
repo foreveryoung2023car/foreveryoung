@@ -48,6 +48,11 @@ jobs:
           cp assets/home/images/656135d2-e164-4ec4-90fa-62178aa5b6aa.jpg \
             assets/home/images/a55e0935-8f04-4299-b2cc-d64a1b175dc7.jpg \
             _site/assets/home/images/
+          # 旅乘官網預覽頁 /home/（不給搜尋引擎收錄）
+          mkdir -p _site/home/assets
+          rsync -a --exclude '.DS_Store' assets/home/ _site/home/assets/home/
+          sed 's#<head>#<head><meta name="robots" content="noindex, nofollow">#' index.html > _site/home/index.html
+          grep -q 'noindex, nofollow' _site/home/index.html
           cp CNAME _site/CNAME
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
