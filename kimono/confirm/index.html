@@ -434,7 +434,7 @@ body {
   border-color: var(--blue);
   box-shadow: 0 0 0 3px rgba(53,112,168,.13);
 }
-.field-inline::placeholder { color: #bbb; font-size: 14px; }
+.field-inline::placeholder { color: #bbb; font-size: 14px; } .field-inline[readonly] { background: #f1f5f9; color: var(--gray); cursor: default; } .time-clear { margin-left: 6px; background: none; border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 12px; color: var(--gray); cursor: pointer; }
 .field-inline.has-error { border-color: #e53e3e !important; background: #fff5f5 !important; }
 
 /* ─── TOTALS ─── */
@@ -1261,7 +1261,7 @@ body > .container { flex: 1 0 auto; width: 100%; padding-bottom: 24px; }
               </div>
               <div class="field">
                 <label>Facebook / IG 名稱</label>
-                <input type="text" id="f-fb" placeholder="例：小明 Wang／IG：@xiaoming">
+                <input type="text" id="f-fb" placeholder="例：小明 Wang／IG：@xiaoming"></div><div class="field"><label>折扣代碼 <span style="font-size:11px;font-weight:400;color:var(--gray-light)">（選填，有代碼再填）</span></label><input type="text" id="f-discount" maxlength="30" placeholder="例：9off" autocomplete="off">
               </div>
               <!-- 兒童年齡（1個小孩時顯示） -->
               <div class="field" id="childAgeField" style="display:none">
@@ -1432,7 +1432,7 @@ function loadUI(data) {
       if (depositRaw.startsWith('NT$')) {
         const a = accounts.twd || {};
         html = `
-          <div style="font-size:13px;font-weight:500;color:#a05a20;letter-spacing:.03em;margin-bottom:4px">${a.bankName || ''}</div>
+          <div style="font-size:13px;font-weight:500;color:#a05a20;letter-spacing:.03em;margin-bottom:4px">${escHtml(a.bankName || '').replace(/\s*[‧・,，]\s*/, '<br>')}</div>
           <span id="acct-number" style="font-size:22px;letter-spacing:.1em">${a.accountNo || ''}</span>`;
       } else if (depositRaw.startsWith('HK$')) {
         const raw = (accounts.hkd || {}).raw || '';
@@ -1555,11 +1555,11 @@ function buildTimeSelect(id) {
       onchange="syncTimeVal('${id}');checkNightSurcharge2('${id}');updateDayDescTime(${dayI});checkDayFilled(${dayI})">
       <option value="">分</option>${mins}
     </select>
-    <input type="hidden" id="${id}">
+    <input type="hidden" id="${id}"> <button type="button" class="time-clear" onclick="clearTimeSel('${id}')" title="清除時間">清除</button>
   </div>`; // 夜間警告在外層由 checkNightSurcharge2 控制
 }
 
-function autoFillMin(id) {
+/* 2026-12-23 出發時間選了可以清掉 */ function clearTimeSel(id) { ['_h','_m'].forEach(k => { const el = document.getElementById(id + k); if (el) el.value = ''; }); syncTimeVal(id); const dayI = id.replace('depart_time_',''); checkNightSurcharge2(id); updateDayDescTime(dayI); checkDayFilled(dayI); try { autosave(); } catch (e) {} } function autoFillMin(id) {
   const mSel = document.getElementById(id + '_m');
   if (mSel && !mSel.value) mSel.value = '00';
 }
@@ -1798,7 +1798,7 @@ function buildDayRows(days) {
     const isArrival  = day.isFirstDay && fromIsAp;   // 接機：第一天 from=機場
     const isDeparture = toIsAp;                       // 送機：to=機場
     const hasAirport = fromIsAp || toIsAp;
-    const isRoundtrip = /接送.*來回|來回.*接送/.test(descStr); // 只有「接送來回」才有回程時間
+    const isRoundtrip = /接送.*來回|來回.*接送/.test(descStr); /* 只有「接送來回」才有回程時間 */ const isRtDay = !hasAirport && (isRoundtrip || /往返|接送.*來回|來回.*接送/.test((day.titleDesc || '') + ' ' + descStr)); /* 2026-12-23 往返／接送來回：不另填回程，出發欄寫「出發地點 / 回程地點」 */
 
     const prevHotel = day.prevDayIdx >= 0 && days[day.prevDayIdx]?.hotel
       ? days[day.prevDayIdx].hotel : '';
@@ -1817,11 +1817,11 @@ function buildDayRows(days) {
     let fromHtml = '';
     if (!isArrival) {
       // 非接機天才顯示出發地欄位
-      const depLabel = isDeparture ? '📍 出發地點（送機出發地）' : '📍 出發地點';
+      const depLabel = isDeparture ? '📍 出發地點（送機出發地）' : (isRtDay ? '📍 出發地點 / 回程地點' : '📍 出發地點');
       fromHtml = `
         <div style="font-size:12px;color:var(--gray);margin-bottom:5px;font-weight:600">${depLabel}</div>
         <input class="field-inline" type="text" id="depart_${i}"
-          placeholder="${prevHotel ? `例：${prevHotel}` : '例：飯店名稱、車站…'}"
+          placeholder="${isRtDay ? '例：新宿華盛頓飯店 / 東京車站（同一個地點只寫一個）' : (prevHotel ? `例：${prevHotel}` : '例：飯店名稱、車站…')}"
           oninput="buildDescText(${i});updateNextDepart(${i});checkDayFilled(${i})">
         <div class="err-msg" id="err_depart_${i}">請填寫地點</div>
         <input class="field-inline" type="text" id="depart_addr_${i}"
@@ -1838,16 +1838,16 @@ function buildDayRows(days) {
       // 接機天：目的地 = 飯店，可編輯，觸發標題更新
       const arrVal = toStr.replace(/^宿/, '');
       arriveHtml = `
-        <div style="font-size:12px;color:var(--gray);margin:12px 0 5px;font-weight:600">🏁 抵達地點（飯店／市區地址）</div>
+        <div style="font-size:12px;color:var(--gray);margin:12px 0 5px;font-weight:600">🏁 抵達地點（行程已排定，只需補地址）</div>
         <input class="field-inline" type="text" id="arrive_${i}"
           value="${arrVal}"
-          placeholder="例：新宿格蘭貝爾酒店"
+          readonly
           oninput="buildDescText(${i});checkDayFilled(${i})">
         <input class="field-inline" type="text" id="arrive_addr_${i}"
           placeholder="地址補充（選填，幫助司機導航）"
           oninput="buildDescText(${i});checkDayFilled(${i})"
           style="margin-top:6px">`;
-    } else if (isRoundtrip) {
+    } else if (isRtDay) { /* 往返／接送來回：回程地點寫在出發欄（出發 / 回程），這裡不另外給欄位 */ } else if (isRoundtrip) {
       arriveHtml = `
         <div style="font-size:12px;color:var(--gray);margin:12px 0 5px;font-weight:600">🏁 抵達地點（回程）</div>
         <label style="font-size:12px;color:var(--gray-light);display:flex;align-items:center;gap:6px;margin-bottom:6px;cursor:pointer">
@@ -1866,12 +1866,12 @@ function buildDayRows(days) {
       // 一般點對點：顯示目的地欄
       const hm = toStr.match(/^宿(.+)/);
       const arrLabel = hm ? '🏁 抵達地點（宿）' : '🏁 抵達地點';
-      const arrVal   = hm ? hm[1] : (toStr || '');
+      const arrVal   = (hm ? hm[1] : (toStr || '')).replace(/\s*(往返|接送|[-－─—]單程)\s*$/u, '');
       arriveHtml = `
-        <div style="font-size:12px;color:var(--gray);margin:12px 0 5px;font-weight:600">${arrLabel}</div>
+        <div style="font-size:12px;color:var(--gray);margin:12px 0 5px;font-weight:600">${arrLabel}（行程已排定，只需補地址）</div>
         <input class="field-inline" type="text" id="arrive_${i}"
           value="${arrVal}"
-          placeholder="例：大阪難波、飯店名稱…"
+          readonly
           oninput="buildDescText(${i});checkDayFilled(${i})">
         <input class="field-inline" type="text" id="arrive_addr_${i}"
           placeholder="地址補充（選填）"
@@ -2103,7 +2103,7 @@ function showToast(msg) {
 const SAVE_KEY = () => `ryojo_draft_${(new URLSearchParams(location.search).get('order') || 'demo')}`;
 
 function autosave() {
-  const fields = ['f-name','f-phone','f-line','f-email','f-fb',
+  const fields = ['f-name','f-phone','f-line','f-email','f-fb','f-discount',
     'f-link-source','f-discover','f-paymethod','f-account','f-payer','f-paydate','f-note',
     'arr-airline','arr-flightno-prefix','arr-flightno-num','arr-time','arr-terminal',
     'dep-airline','dep-flightno-prefix','dep-flightno-num','dep-time','dep-leave','dep-terminal'];
@@ -2131,7 +2131,7 @@ function restoreDraft() {
     const data = JSON.parse(saved);
     Object.entries(data).forEach(([id, val]) => {
       const el = document.getElementById(id);
-      if (el) { if (el.type === 'checkbox') el.checked = !!val; else el.value = val; }
+      if (el && !el.readOnly) { if (el.type === 'checkbox') el.checked = !!val; else el.value = val; }
     });
     // re-trigger hotel change badges
     if (ORDER) ORDER.days.forEach((d, i) => { markHotelChanged(i); checkDayFilled(i); const dn = document.getElementById('day_note_' + i); if (dn && dn.value) document.getElementById('day_note_box_' + i).style.display = ''; });
@@ -2205,7 +2205,7 @@ function checkDayFilled(i) {
       const el = document.getElementById(id);
       if (!el) return false;
       // hotel_name 要比較是否與原始值不同
-      if (id === `hotel_name_${i}`) return false; // 已在 hotelChanged 處理
+      if (id === `hotel_name_${i}`) return false; /* 已在 hotelChanged 處理 */ if (el.readOnly) return false; /* 鎖住的行程欄不算客人填的 */
       return el.value.trim() !== '';
     });
 
@@ -2393,7 +2393,7 @@ function buildDescText(dayI) {
   // 回程地點「結束於XXX」（接送/往返天，抵達地有填且不勾「與出發同」）
   const sameCb = document.getElementById(`arrive_same_${dayI}`);
   const isSame = sameCb?.checked;
-  if (!isSame && arrPlace && /接送|往返/.test(orig)) {
+  if (sameCb && !isSame && arrPlace && /接送|往返/.test(orig)) { /* 2026-12-23 只有「接送來回」取消勾選與出發相同時才加結束於 */
     descBody = descBody.replace(/，結束於.*$/, ''); // 清掉舊的
     descBody += `，結束於${arrPlace}`;
   } else if (isSame || (!arrPlace && /接送|往返/.test(orig))) {
@@ -2795,7 +2795,7 @@ function collect() {
     phone:        document.getElementById('f-phone').value.trim(),
     lineId:       document.getElementById('f-line').value.trim(),
     email:        document.getElementById('f-email').value.trim(),
-    facebook:     document.getElementById('f-fb').value.trim(),
+    facebook:     document.getElementById('f-fb').value.trim(), discountCode: (document.getElementById('f-discount')?.value || '').trim().slice(0, 30),
     linkSource:   document.getElementById('f-link-source').value,
     discover:     document.getElementById('f-discover').value,
     childAge:     document.getElementById('f-child-age')?.value?.trim() || '',
@@ -2824,7 +2824,7 @@ function submitForm() {
   submitToGAS(payload);
 }
 
-function renderSubmitSummary(p) { const box = document.getElementById('submitSummary'); if (!box || !p) return; const PM = { online: '網路轉帳／ATM 轉帳', counter: '臨櫃匯款', cash: '無摺存款／現金存款', later: '稍後匯款' }; const row = (k, v) => v ? `<div class="sub-row"><span>${k}</span><span>${escHtml(String(v))}</span></div>` : ''; let days = ''; (p.days || []).forEach(d => { days += `<div class="sub-day"><div class="sub-day-date">${escHtml(String(d.date || ''))}</div>${row('上車地點', [d.depart, d.departTime].filter(Boolean).join(' '))}${row('下車地點', d.arrive)}${row('行程', d.desc)}${row('航班', d.flight)}${row('住宿', [d.hotel, d.hotelAddr].filter(Boolean).join('／'))}${row('特別需求', d.note)}</div>`; }); let pay = row('付款方式', PM[p.payMethod] || p.payMethod); if (p.payMethod === 'online') pay += row('帳號後五碼', p.accountLast5); else if (p.payMethod === 'later') pay += row('提醒', '訂金請於三天內完成匯款，逾期不保留車輛。匯款後請用同一個連結補填匯款資料。'); else pay += row('匯款人', p.payerName) + row('匯款日期', p.payDate); box.innerHTML = `<div class="sub-title">您填寫的內容（建議截圖保存）</div>${days}<div class="sub-sec">${pay}</div><div class="sub-sec">${row('姓名', p.name)}${row('手機', p.phone)}${row('LINE ID', p.lineId)}${row('Email', p.email)}${row('Facebook / IG', p.facebook)}${row('其他備註', p.note)}</div><div class="sub-foot">如果有填錯，請直接在 LINE 告訴我們。</div>`; box.style.display = ''; } function contactHints() { const em = document.getElementById('f-email'), hE = document.getElementById('h-email'); if (em && hE) { const m = em.value.trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/); let s = ''; if (m) { const FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.cm': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yaho.com.tw': 'yahoo.com.tw', 'yahoo.com.t': 'yahoo.com.tw', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.co': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.co': 'icloud.com' }; const d = FIX[m[2]] || (/\.con$/.test(m[2]) ? m[2].replace(/\.con$/, '.com') : ''); if (d) s = m[1] + '@' + d; } window._emailFix = s; hE.innerHTML = s ? `您是不是要輸入 <b>${escHtml(s)}</b>？<button type="button" onclick="document.getElementById('f-email').value = window._emailFix; contactHints(); autosave();">改成這個</button>` : ''; } const ph = document.getElementById('f-phone'), hP = document.getElementById('h-phone'); if (ph && hP) { const raw = ph.value.trim(); const n = raw.replace(/[\s\-()]/g, ''); let w = ''; if (raw && !/^\+?\d+$/.test(n)) w = '電話號碼只能有數字和 +'; else if (/^09/.test(n) && n.length !== 10 && !(/^090/.test(n) && n.length === 11)) w = '台灣手機是 09 開頭共 10 碼（日本 090 開頭共 11 碼），目前是 ' + n.length + ' 碼'; else if (/^(\+|00)886/.test(n)) { if (!/^9\d{8}$/.test(n.replace(/^(\+|00)886/, '').replace(/^0/, ''))) w = '台灣手機 +886 後面應該是 9 開頭的 9 碼'; } else if (/^0[78]0/.test(n) && n.length !== 11) w = '日本手機是 070、080、090 開頭共 11 碼，目前是 ' + n.length + ' 碼'; else if (/^(\+|00)81/.test(n)) { if (!/^[789]0\d{8}$/.test(n.replace(/^(\+|00)81/, '').replace(/^0/, ''))) w = '日本手機 +81 後面應該是 70、80、90 開頭的 10 碼'; } else if (n && n.replace('+', '').length < 8) w = '號碼好像少了幾碼'; hP.textContent = w ? '提醒：' + w + '，請再確認' : ''; } } function renderDoneView(d) { const box = document.getElementById('submitSummary'); if (!box) return; const m = d.masked || {}; const row = (k, v) => v ? `<div class="sub-row"><span>${k}</span><span>${escHtml(String(v))}</span></div>` : ''; let html = `<div class="sub-title">已送出的資料（為保護個資，部分已遮蔽）</div><div class="sub-sec">${row('姓名', m.name)}${row('手機', m.phone)}${row('Email', m.email)}${row('匯款資料', d.paid ? '已收到' : '尚未填寫')}</div>`; if (d.needPay) { const dep = String(d.deposit || '').trim(); const acc = d.accounts || {}; let bank = ''; if (dep.startsWith('NT$')) bank = [(acc.twd || {}).bankName, (acc.twd || {}).accountNo].filter(Boolean).join(' '); else if (dep.startsWith('HK$')) bank = (acc.hkd || {}).raw || ''; else if (dep.startsWith('SGD$') || dep.startsWith('S$')) bank = (acc.sgd || {}).raw || ''; else if (dep) bank = (acc.myr || {}).raw || ''; html += `<div class="sub-sec" id="payLaterCard"><div class="sub-title">補填匯款資料</div><div style="font-size:13px;color:var(--warn-text);margin-bottom:8px">訂金請於三天內完成匯款，逾期不保留車輛</div>${row('訂金', dep)}${bank ? `<div class="sub-row"><span>匯款帳戶</span><span style="white-space:pre-wrap">${escHtml(bank)}</span></div>` : ''}<div class="field" style="margin:10px 0 8px"><label>付款方式</label><select id="pl-method" onchange="plToggle()"><option value="">請選擇付款方式</option><option value="online">網路轉帳／ATM 轉帳</option><option value="counter">臨櫃匯款</option><option value="cash">無摺存款／現金存款</option></select></div><div id="pl-online" style="display:none" class="field"><label>匯款帳號後 5 碼</label><input type="text" id="pl-account" inputmode="numeric" maxlength="5" placeholder="5 位數字" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div><div id="pl-counter" style="display:none"><div class="field" style="margin-bottom:8px"><label>匯款人姓名</label><input type="text" id="pl-payer" placeholder="例：王小明"></div><div class="field"><label>匯款日期</label><input type="date" id="pl-paydate"></div></div><div class="err-msg" id="pl-err"></div><button type="button" class="btn-next" id="pl-btn" style="width:100%;margin-top:12px" onclick="plSubmit()">送出匯款資料</button></div>`; } box.innerHTML = html; box.style.display = ''; } function plToggle() { const m = document.getElementById('pl-method').value; document.getElementById('pl-online').style.display = m === 'online' ? '' : 'none'; document.getElementById('pl-counter').style.display = (m === 'counter' || m === 'cash') ? '' : 'none'; } async function plSubmit() { const g = id => (document.getElementById(id)?.value || '').trim(); const m = g('pl-method'), err = document.getElementById('pl-err'); let e = ''; if (!m) e = '請選擇付款方式'; else if (m === 'online' && (!/^\d{5}$/.test(g('pl-account')) || /^(\d)\1{4}$/.test(g('pl-account')))) e = '請填 5 位數字（00000、11111 這類號碼不能使用）'; else if (m !== 'online' && (!g('pl-payer') || !g('pl-paydate'))) e = '請填匯款人姓名和匯款日期'; err.textContent = e; err.classList.toggle('show', !!e); if (e) return; const btn = document.getElementById('pl-btn'); btn.disabled = true; btn.textContent = '送出中…'; const q = new URLSearchParams(location.search); try { const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'pay', orderId: q.get('order'), token: q.get('token'), payMethod: m, accountLast5: m === 'online' ? g('pl-account') : '', payerName: m === 'online' ? '' : g('pl-payer'), payDate: m === 'online' ? '' : g('pl-paydate') }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); const d = await r.json(); if (d && d.success) { document.getElementById('payLaterCard').innerHTML = '<div class="sub-title">✓ 已收到匯款資料</div><div class="sub-foot">工作人員確認後，會透過 LINE 或電子信箱通知您。</div>'; return; } e = (d && d.error) || '送出失敗，請聯繫旅乘客服'; } catch (x) { e = '網路不穩，資料還沒送出，請再按一次'; } err.textContent = e; err.classList.add('show'); btn.disabled = false; btn.textContent = '送出匯款資料'; } function showSuccess() {
+function renderSubmitSummary(p) { const box = document.getElementById('submitSummary'); if (!box || !p) return; const PM = { online: '網路轉帳／ATM 轉帳', counter: '臨櫃匯款', cash: '無摺存款／現金存款', later: '稍後匯款' }; const row = (k, v) => v ? `<div class="sub-row"><span>${k}</span><span>${escHtml(String(v))}</span></div>` : ''; let days = ''; (p.days || []).forEach(d => { days += `<div class="sub-day"><div class="sub-day-date">${escHtml(String(d.date || ''))}</div>${row('上車地點', [d.depart, d.departTime].filter(Boolean).join(' '))}${row('下車地點', d.arrive)}${row('行程', d.desc)}${row('航班', d.flight)}${row('住宿', [d.hotel, d.hotelAddr].filter(Boolean).join('／'))}${row('特別需求', d.note)}</div>`; }); let pay = row('付款方式', PM[p.payMethod] || p.payMethod); if (p.payMethod === 'online') pay += row('帳號後五碼', p.accountLast5); else if (p.payMethod === 'later') pay += row('提醒', '訂金請於三天內完成匯款，逾期不保留車輛。匯款後請用同一個連結補填匯款資料。'); else pay += row('匯款人', p.payerName) + row('匯款日期', p.payDate); box.innerHTML = `<div class="sub-title">您填寫的內容（建議截圖保存）</div>${days}<div class="sub-sec">${pay}</div><div class="sub-sec">${row('姓名', p.name)}${row('手機', p.phone)}${row('LINE ID', p.lineId)}${row('Email', p.email)}${row('Facebook / IG', p.facebook)}${row('折扣代碼', p.discountCode)}${row('其他備註', p.note)}</div><div class="sub-foot">如果有填錯，請直接在 LINE 告訴我們。</div>`; box.style.display = ''; } function contactHints() { const em = document.getElementById('f-email'), hE = document.getElementById('h-email'); if (em && hE) { const m = em.value.trim().toLowerCase().match(/^([^@\s]+)@([^@\s]+)$/); let s = ''; if (m) { const FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.cm': 'gmail.com', 'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yaho.com.tw': 'yahoo.com.tw', 'yahoo.com.t': 'yahoo.com.tw', 'hotmial.com': 'hotmail.com', 'hotmal.com': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.co': 'outlook.com', 'iclod.com': 'icloud.com', 'icloud.co': 'icloud.com' }; const d = FIX[m[2]] || (/\.con$/.test(m[2]) ? m[2].replace(/\.con$/, '.com') : ''); if (d) s = m[1] + '@' + d; } window._emailFix = s; hE.innerHTML = s ? `您是不是要輸入 <b>${escHtml(s)}</b>？<button type="button" onclick="document.getElementById('f-email').value = window._emailFix; contactHints(); autosave();">改成這個</button>` : ''; } const ph = document.getElementById('f-phone'), hP = document.getElementById('h-phone'); if (ph && hP) { const raw = ph.value.trim(); const n = raw.replace(/[\s\-()]/g, ''); let w = ''; if (raw && !/^\+?\d+$/.test(n)) w = '電話號碼只能有數字和 +'; else if (/^09/.test(n) && n.length !== 10 && !(/^090/.test(n) && n.length === 11)) w = '台灣手機是 09 開頭共 10 碼（日本 090 開頭共 11 碼），目前是 ' + n.length + ' 碼'; else if (/^(\+|00)886/.test(n)) { if (!/^9\d{8}$/.test(n.replace(/^(\+|00)886/, '').replace(/^0/, ''))) w = '台灣手機 +886 後面應該是 9 開頭的 9 碼'; } else if (/^0[78]0/.test(n) && n.length !== 11) w = '日本手機是 070、080、090 開頭共 11 碼，目前是 ' + n.length + ' 碼'; else if (/^(\+|00)81/.test(n)) { if (!/^[789]0\d{8}$/.test(n.replace(/^(\+|00)81/, '').replace(/^0/, ''))) w = '日本手機 +81 後面應該是 70、80、90 開頭的 10 碼'; } else if (n && n.replace('+', '').length < 8) w = '號碼好像少了幾碼'; hP.textContent = w ? '提醒：' + w + '，請再確認' : ''; } } function renderDoneView(d) { const box = document.getElementById('submitSummary'); if (!box) return; const m = d.masked || {}; const row = (k, v) => v ? `<div class="sub-row"><span>${k}</span><span>${escHtml(String(v))}</span></div>` : ''; let html = `<div class="sub-title">已送出的資料（為保護個資，部分已遮蔽）</div><div class="sub-sec">${row('姓名', m.name)}${row('手機', m.phone)}${row('Email', m.email)}${row('匯款資料', d.paid ? '已收到' : '尚未填寫')}</div>`; if (d.needPay) { const dep = String(d.deposit || '').trim(); const acc = d.accounts || {}; let bank = ''; if (dep.startsWith('NT$')) bank = [(acc.twd || {}).bankName, (acc.twd || {}).accountNo].filter(Boolean).join(' '); else if (dep.startsWith('HK$')) bank = (acc.hkd || {}).raw || ''; else if (dep.startsWith('SGD$') || dep.startsWith('S$')) bank = (acc.sgd || {}).raw || ''; else if (dep) bank = (acc.myr || {}).raw || ''; html += `<div class="sub-sec" id="payLaterCard"><div class="sub-title">補填匯款資料</div><div style="font-size:13px;color:var(--warn-text);margin-bottom:8px">訂金請於三天內完成匯款，逾期不保留車輛</div>${row('訂金', dep)}${bank ? `<div class="sub-row"><span>匯款帳戶</span><span style="white-space:pre-wrap">${escHtml(bank)}</span></div>` : ''}<div class="field" style="margin:10px 0 8px"><label>付款方式</label><select id="pl-method" onchange="plToggle()"><option value="">請選擇付款方式</option><option value="online">網路轉帳／ATM 轉帳</option><option value="counter">臨櫃匯款</option><option value="cash">無摺存款／現金存款</option></select></div><div id="pl-online" style="display:none" class="field"><label>匯款帳號後 5 碼</label><input type="text" id="pl-account" inputmode="numeric" maxlength="5" placeholder="5 位數字" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div><div id="pl-counter" style="display:none"><div class="field" style="margin-bottom:8px"><label>匯款人姓名</label><input type="text" id="pl-payer" placeholder="例：王小明"></div><div class="field"><label>匯款日期</label><input type="date" id="pl-paydate"></div></div><div class="err-msg" id="pl-err"></div><button type="button" class="btn-next" id="pl-btn" style="width:100%;margin-top:12px" onclick="plSubmit()">送出匯款資料</button></div>`; } box.innerHTML = html; box.style.display = ''; } function plToggle() { const m = document.getElementById('pl-method').value; document.getElementById('pl-online').style.display = m === 'online' ? '' : 'none'; document.getElementById('pl-counter').style.display = (m === 'counter' || m === 'cash') ? '' : 'none'; } async function plSubmit() { const g = id => (document.getElementById(id)?.value || '').trim(); const m = g('pl-method'), err = document.getElementById('pl-err'); let e = ''; if (!m) e = '請選擇付款方式'; else if (m === 'online' && (!/^\d{5}$/.test(g('pl-account')) || /^(\d)\1{4}$/.test(g('pl-account')))) e = '請填 5 位數字（00000、11111 這類號碼不能使用）'; else if (m !== 'online' && (!g('pl-payer') || !g('pl-paydate'))) e = '請填匯款人姓名和匯款日期'; err.textContent = e; err.classList.toggle('show', !!e); if (e) return; const btn = document.getElementById('pl-btn'); btn.disabled = true; btn.textContent = '送出中…'; const q = new URLSearchParams(location.search); try { const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action: 'pay', orderId: q.get('order'), token: q.get('token'), payMethod: m, accountLast5: m === 'online' ? g('pl-account') : '', payerName: m === 'online' ? '' : g('pl-payer'), payDate: m === 'online' ? '' : g('pl-paydate') }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); const d = await r.json(); if (d && d.success) { document.getElementById('payLaterCard').innerHTML = '<div class="sub-title">✓ 已收到匯款資料</div><div class="sub-foot">工作人員確認後，會透過 LINE 或電子信箱通知您。</div>'; return; } e = (d && d.error) || '送出失敗，請聯繫旅乘客服'; } catch (x) { e = '網路不穩，資料還沒送出，請再按一次'; } err.textContent = e; err.classList.add('show'); btn.disabled = false; btn.textContent = '送出匯款資料'; } function showSuccess() {
   document.getElementById('formBody').style.display = 'none';
   document.getElementById('successScreen').classList.add('show'); window._submitted = true; window._dirty = false; clearDraft(null);
   ['step1','step2','step3'].forEach(s => {
