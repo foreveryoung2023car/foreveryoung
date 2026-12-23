@@ -118,9 +118,9 @@ body {
 .step {
   flex: 1;
   text-align: center;
-  padding: 11px 6px;
+  padding: 13px 6px;
   font-size: 13px;
-  color: rgba(255,255,255,0.45);
+  color: rgba(255,255,255,0.5); font-size: 15px;
   border-bottom: 3px solid transparent;
   transition: all .2s;
   white-space: nowrap;
@@ -359,7 +359,7 @@ body {
 .day-acc-toggle .acc-chevron.open { transform: rotate(180deg); }
 .day-acc-body { display: none; border-bottom: 1px solid var(--border); }
 .day-acc-body.open { display: block; }
-.day-acc-body:last-child { border-bottom: none; } .day-note-link { display: block; background: none; border: none; color: var(--teal); font-size: 13px; padding: 8px 16px; cursor: pointer; font-family: inherit; text-align: left; } .day-note-link:hover { text-decoration: underline; } @media (min-width: 1024px) { .container, .step-bar-inner { max-width: 960px; } #page2 .card-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; align-items: start; } #page2 .card-body > * { grid-column: 1; } #page2 .card-body > .deposit-box { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; } #page2 .card-body > #payFormBox { grid-column: 2; grid-row: 4; margin-top: 16px !important; } } .hint-msg { font-size: 12.5px; color: #B45309; margin-top: 4px; line-height: 1.5; } .hint-msg:empty { display: none; } .hint-msg button { margin-left: 6px; font-size: 12px; padding: 2px 8px; border: 1px solid #B45309; background: #fff; color: #B45309; border-radius: 4px; cursor: pointer; font-family: inherit; } .sub-sum { text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 20px 0 6px; font-size: 13.5px; line-height: 1.55; } .sub-title { font-weight: 700; margin-bottom: 6px; color: var(--teal); } .sub-day, .sub-sec { padding: 8px 0; border-top: 1px dashed var(--border); } .sub-day-date { font-weight: 700; margin-bottom: 2px; } .sub-row { display: flex; gap: 10px; padding: 1px 0; } .sub-row span:first-child { flex: 0 0 78px; color: #64748b; } .sub-row span:last-child { flex: 1; word-break: break-word; } .sub-foot { margin-top: 8px; font-size: 12.5px; color: #64748b; }
+.day-acc-body:last-child { border-bottom: none; } .day-note-link { display: block; background: none; border: none; color: var(--teal); font-size: 13px; padding: 8px 16px; cursor: pointer; font-family: inherit; text-align: left; } .day-note-link:hover { text-decoration: underline; } @media (min-width: 1024px) { .container, .step-bar-inner { max-width: 960px; } #page2 .card-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 28px; align-items: start; } #page2 #itinSummary { background: var(--blue-faint); border: 1px solid var(--border); border-radius: 10px; padding: 2px 16px; } #page2 .total-section { border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; background: #fff; } #page2 .card-body > * { grid-column: 1; } #page2 .card-body > .deposit-box { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; } #page2 .card-body > #payFormBox { grid-column: 2; grid-row: 4; margin-top: 16px !important; } } .hint-msg { font-size: 12.5px; color: #B45309; margin-top: 4px; line-height: 1.5; } .hint-msg:empty { display: none; } .hint-msg button { margin-left: 6px; font-size: 12px; padding: 2px 8px; border: 1px solid #B45309; background: #fff; color: #B45309; border-radius: 4px; cursor: pointer; font-family: inherit; } .sub-sum { text-align: left; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin: 20px 0 6px; font-size: 13.5px; line-height: 1.55; } .sub-title { font-weight: 700; margin-bottom: 6px; color: var(--teal); } .sub-day, .sub-sec { padding: 8px 0; border-top: 1px dashed var(--border); } .sub-day-date { font-weight: 700; margin-bottom: 2px; } .sub-row { display: flex; gap: 10px; padding: 1px 0; } .sub-row span:first-child { flex: 0 0 78px; color: #64748b; } .sub-row span:last-child { flex: 1; word-break: break-word; } .sub-foot { margin-top: 8px; font-size: 12.5px; color: #64748b; }
 .day-acc-inner { padding: 14px 16px; }
 
 /* hotel collapsible (legacy alias) */
@@ -950,7 +950,7 @@ body {
   .g3 { grid-template-columns: 1fr; }
 }
 /* ─── SITE FOOTER ─── */
-.site-footer { background: var(--blue-dark); color: rgba(255,255,255,0.8); text-align: center; padding: 28px 16px 32px; font-size: 13px; line-height: 1.9; }
+.site-footer { background: var(--blue-dark); color: rgba(255,255,255,0.8); text-align: center; padding: 18px 16px 20px; font-size: 13px; line-height: 1.7; }
 .site-footer .ft-brand { font-family: 'Noto Serif TC', serif; font-size: 17px; color: #fff; letter-spacing: .06em; }
 .site-footer .ft-company { color: rgba(255,255,255,0.75); }
 .site-footer .ft-links { margin: 10px 0 8px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; }
@@ -1772,7 +1772,7 @@ function buildFlightHtml(dayI, isArrival, airportName) {
           </div>
         </div>
       </div>
-      <div id="${prefix}_preview" style="display:none !important"></div>
+      <label style="display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--gray);cursor:pointer"> <input type="checkbox" id="${prefix}_noticket" onchange="toggleNoTicket('${prefix}', ${dayI})"> 還沒訂機票（訂好後請傳 LINE 告訴我們航班） </label> <div class="err-msg" id="e_${prefix}_req">請填寫航空公司、班機號碼和時間，或勾選「還沒訂機票」</div> <div id="${prefix}_preview" style="display:none !important"></div>
     </div>`;
 }
 function buildDayRows(days) {
@@ -1918,14 +1918,14 @@ function buildDayRows(days) {
 
     // ── 折疊標題
     const accLabel = hasAirport ? '行程地點 & 航班資料' : '出發 ／ 抵達地點';
-    const reqMark  = !isArrival ? `<span class="req" style="font-size:12px;margin-left:2px">＊</span>` : '';
+    const reqMark  = (!isArrival || hasAirport) ? `<span class="req" style="font-size:12px;margin-left:2px">＊</span>` : '';
 
     const departRowHtml = `
       <div class="day-acc-toggle" onclick="toggleAcc2('dep_body_${i}','dep_chev_${i}')">
         <div class="acc-left"><span class="acc-icon">📍</span>${accLabel}${reqMark}</div>
-        <span class="acc-chevron" id="dep_chev_${i}">▼</span>
+        <span class="acc-chevron${hasAirport ? ' open' : ''}" id="dep_chev_${i}">▼</span>
       </div>
-      <div class="day-acc-body" id="dep_body_${i}">
+      <div class="day-acc-body${hasAirport ? ' open' : ''}" id="dep_body_${i}">
         <div class="day-acc-inner">
           ${timeHtml}
           ${fromHtml}
@@ -2136,7 +2136,7 @@ function restoreDraft() {
     // re-trigger hotel change badges
     if (ORDER) ORDER.days.forEach((d, i) => { markHotelChanged(i); checkDayFilled(i); const dn = document.getElementById('day_note_' + i); if (dn && dn.value) document.getElementById('day_note_box_' + i).style.display = ''; });
     togglePayMethod();
-    document.querySelectorAll('#dayRowList select[id]').forEach(el => { if (el.value) el.dispatchEvent(new Event('change', { bubbles: true })); }); document.querySelectorAll('#dayRowList input[id]:not([type=hidden])').forEach(el => { if (el.value) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }); showDraftBanner();
+    if (ORDER) ORDER.days.forEach((d, i) => { ['arr_','dep_'].forEach(p => { const cb = document.getElementById(`${p}${i}_noticket`); if (cb && cb.checked) toggleNoTicket(`${p}${i}`, i); }); }); document.querySelectorAll('#dayRowList select[id]').forEach(el => { if (el.value) el.dispatchEvent(new Event('change', { bubbles: true })); }); document.querySelectorAll('#dayRowList input[id]:not([type=hidden])').forEach(el => { if (el.value) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } }); showDraftBanner();
   } catch(e) {}
 }
 
@@ -2378,8 +2378,8 @@ function buildDescText(dayI) {
       const tail = suffixMatch ? suffixMatch[1] : '';
       backPart = `至${arrPlace}${tail}`;
     }
-    descBody = frontPart + backPart;
-    titleEl.textContent = descBody;
+    descBody = frontPart + backPart; if (atIdx < 0 && parts.separator) descBody = (flightStr || parts.prefix) + parts.separator + parts.suffix; /* 2026-12-23 沒有「至」的接機天：保留「單程／往返」等連接詞 */
+    titleEl.textContent = descBody + noTicketTag(dayI);
     return;
   }
 
@@ -2421,7 +2421,7 @@ function buildDescText(dayI) {
     finalText += `　返程${returnTime}`;
   }
 
-  titleEl.textContent = finalText;
+  titleEl.textContent = finalText + noTicketTag(dayI);
 }
 
 function updateDayDesc(dayI)      { buildDescText(dayI); }
@@ -2552,9 +2552,9 @@ function _chk(id, errId) {
   return !empty;
 }
 
-function validateStep1() {
-  // Step 1 目前無必填欄位（出發地、航班均為選填）
-  // 保留此函式供日後擴充用
+/* 2026-12-23 接送機當天航班必填；客人勾「還沒訂機票」可先送出，表裡那天會寫（尚未購買機票） */ function noTicketTag(dayI) { const cb = document.getElementById(`arr_${dayI}_noticket`) || document.getElementById(`dep_${dayI}_noticket`); return cb && cb.checked ? '（尚未購買機票）' : ''; } function toggleNoTicket(prefix, dayI) { const on = document.getElementById(`${prefix}_noticket`)?.checked; ['_terminal','_airline','_no_num','_time_h','_time_m'].forEach(k => { const el = document.getElementById(prefix + k); if (el) el.disabled = !!on; }); if (on) document.getElementById(`e_${prefix}_req`)?.classList.remove('show'); buildDescText(dayI); } function validateStep1() { let first = null; (ORDER?.days || []).forEach((d, i) => { const pfx = document.getElementById(`arr_${i}_airline`) ? `arr_${i}` : (document.getElementById(`dep_${i}_airline`) ? `dep_${i}` : null); if (!pfx) return; const none = document.getElementById(`${pfx}_noticket`)?.checked; const air  = document.getElementById(`${pfx}_airline`)?.value || ''; const num  = (document.getElementById(`${pfx}_no_num`)?.value || '').trim(); const time = document.getElementById(`${pfx}_time`)?.value || ''; const bad  = !none && !(air && num && time); document.getElementById(`e_${pfx}_req`)?.classList.toggle('show', bad); if (bad) { document.getElementById(`dep_body_${i}`)?.classList.add('open'); document.getElementById(`dep_chev_${i}`)?.classList.add('open'); if (!first) first = document.getElementById(`${pfx}_airline`); } }); if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); return false; }
+  
+  
   return true;
 }
 
@@ -2777,7 +2777,7 @@ function collect() {
       departTime:    departTime,          // 出發時間（備用）
       arrive:        arriveFmt,           // 抵達地（往返回程）
       desc:          finalDesc,           // N目的地（含航班）
-      flight:        flightStr,           // 航班字串（備用）
+      flight:        noTicketTag(i) ? '' : flightStr, noTicket: document.getElementById(`arr_${i}_noticket`)?.checked ? 'arr' : (document.getElementById(`dep_${i}_noticket`)?.checked ? 'dep' : ''),           // 航班字串（備用）
       hotel:         currentHotel,        // 住宿名
       hotelOriginal: d.hotel || '',
       hotelChanged:  hotelChanged,
@@ -2891,7 +2891,7 @@ async function submitToGAS(payload) {
 <!-- FOOTER -->
 <footer class="site-footer">
   <div class="ft-brand">旅乘－日本自由行包車</div>
-  <div class="ft-company">Forever young株式会社</div><div class="ft-license" style="font-size:12px;opacity:.85;margin-top:2px;letter-spacing:.03em">日本東京都知事登錄旅行業第3-8786號</div>
+  <div class="ft-company">Forever young株式会社<span style="opacity:.5;margin:0 8px">｜</span><span class="ft-license" style="letter-spacing:.03em">日本東京都知事登錄旅行業第3-8786號</span></div>
   <div class="ft-links">
     <a href="https://lin.ee/TgFCvYQ" target="_blank" rel="noopener" aria-label="LINE 官方帳號" title="LINE 官方帳號"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.48 3 2 6.6 2 11.04c0 3.98 3.55 7.31 8.35 7.94.33.07.77.21.88.49.1.25.07.64.03.9l-.14.85c-.04.25-.2.98.86.53 1.06-.45 5.73-3.37 7.82-5.77C21.25 14.4 22 12.8 22 11.04 22 6.6 17.52 3 12 3zM8.3 13.4H6.3a.53.53 0 0 1-.53-.53V8.9a.53.53 0 0 1 1.06 0v3.44H8.3a.53.53 0 0 1 0 1.06zm2.06-.53a.53.53 0 0 1-1.06 0V8.9a.53.53 0 0 1 1.06 0v3.97zm4.79 0a.53.53 0 0 1-.95.32l-2.03-2.77v2.45a.53.53 0 0 1-1.06 0V8.9a.53.53 0 0 1 .95-.32l2.03 2.77V8.9a.53.53 0 0 1 1.06 0v3.97zm3.21-2.51a.53.53 0 0 1 0 1.06h-1.47v.92h1.47a.53.53 0 0 1 0 1.06h-2a.53.53 0 0 1-.53-.53V8.9c0-.29.24-.53.53-.53h2a.53.53 0 0 1 0 1.06h-1.47v.93h1.47z"/></svg></a>
     <a href="https://www.facebook.com/foreveryoung2023car" target="_blank" rel="noopener" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12.06C22 6.5 17.52 2 12 2S2 6.5 2 12.06c0 5.02 3.66 9.18 8.44 9.94v-7.03H7.9v-2.91h2.54V9.85c0-2.52 1.49-3.91 3.78-3.91 1.1 0 2.24.2 2.24.2v2.47h-1.26c-1.24 0-1.63.78-1.63 1.57v1.88h2.78l-.44 2.91h-2.34V22c4.78-.76 8.43-4.92 8.43-9.94z"/></svg></a>
@@ -2901,9 +2901,9 @@ async function submitToGAS(payload) {
     <a href="https://m.me/foreveryoung2023car" target="_blank" rel="noopener" aria-label="Messenger" title="Messenger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.36 2 2 6.13 2 11.7c0 2.91 1.19 5.44 3.14 7.17.16.14.26.35.27.57l.05 1.78c.02.57.6.94 1.12.71l1.99-.88c.17-.07.36-.09.54-.04.91.25 1.89.39 2.89.39 5.64 0 10-4.13 10-9.7S17.64 2 12 2zm6 7.46-2.94 4.66a1.5 1.5 0 0 1-2.17.4l-2.34-1.75a.6.6 0 0 0-.72 0l-3.16 2.4c-.42.32-.97-.18-.69-.63l2.94-4.66a1.5 1.5 0 0 1 2.17-.4l2.34 1.75a.6.6 0 0 0 .72 0l3.16-2.4c.42-.32.97.18.69.63z"/></svg></a>
     <a href="mailto:foreveryoung2023car@gmail.com" aria-label="Email" title="foreveryoung2023car@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.24-8 5-8-5V6l8 5 8-5v2.24z"/></svg></a>
   </div>
-  <div class="ft-mail" style="font-size:12px;color:rgba(255,255,255,0.7);margin-bottom:6px">foreveryoung2023car@gmail.com</div>
-  <div class="ft-note">本頁為旅乘客人專屬的訂單確認頁，連結僅限本人使用，請勿轉傳。如有疑問請透過以上官方管道聯繫我們。</div>
-  <div class="ft-copy">© 2026 Forever young株式会社 All rights reserved.</div>
+  
+  <div class="ft-note">本頁為旅乘客人專屬的訂單確認頁，連結僅限本人使用，請勿轉傳。如有疑問請透過以上官方管道聯繫我們。<span style="margin-left:10px">© 2026 Forever young株式会社 All rights reserved.</span></div>
+  
 </footer>
 
 </body>
